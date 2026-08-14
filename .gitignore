@@ -1,0 +1,13 @@
+# Lsp stuff
+compile_commands.json
+pyrightconfig.json
+
+# Python stuff 
+.python-version
+__pycache__
+
+# Cmake stuff
+build/
+
+# Test scratching
+test.*

@@ -1,0 +1,546 @@
+# 🚁 Python + C++ Drone Simulator Blueprint
+
+Goal:
+Build a small drone simulator where:
+- C++ handles physics and performance-critical code
+- Python handles control, experiments and Raylib rendering
+- pybind11 connects Python ↔ C++
+
+Core rule:
+Get ONE visible/testable result at every step.
+Don't build large systems before testing the small pieces.
+
+==================================================
+PHASE 0 — PROJECT SETUP
+==================================================
+
+[ ] Create project structure
+
+    drone_sim/
+    ├── cpp/
+    │   ├── include/
+    │   └── src/
+    ├── python/
+    │   ├── main.py
+    │   └── renderer.py
+    ├── tests/
+    ├── CMakeLists.txt
+    └── pyproject.toml
+
+[ ] Set up C++ build
+[ ] Set up Python environment
+[ ] Install pybind11
+[ ] Create Python ↔ C++ module
+
+SUCCESS:
+    Python can call:
+        simulator.add(2, 3)
+    and gets:
+        5
+
+==================================================
+PHASE 1 — SIMPLE PARTICLE
+==================================================
+
+[ ] Create Vector3
+[ ] Create Particle
+
+    Particle:
+        position
+        velocity
+
+[ ] Implement:
+
+    particle.step(dt)
+
+[ ] Expose Particle to Python
+
+[ ] Test:
+
+    particle.step(1.0)
+
+    position should change correctly
+
+SUCCESS:
+    C++ moves an object and Python can observe it.
+
+
+==================================================
+PHASE 2 — RAYLIB
+==================================================
+
+[ ] Set up Raylib in Python
+[ ] Create a window
+[ ] Draw a circle
+[ ] Get particle position from C++
+[ ] Draw particle at its position
+[ ] Add FPS counter
+[ ] Add reset
+[ ] Add pause
+
+SUCCESS:
+    A C++ particle moves visibly inside a Python/Raylib window.
+
+
+==================================================
+PHASE 3 — VECTOR3
+==================================================
+
+Implement and test:
+
+[ ] +
+[ ] -
+[ ] *
+[ ] /
+[ ] length()
+[ ] normalize()
+[ ] dot()
+[ ] cross()
+
+Test every operation independently.
+
+SUCCESS:
+    Physics uses Vector3 instead of separate x/y/z variables.
+
+
+==================================================
+PHASE 4 — FORCES
+==================================================
+
+[ ] Add mass
+[ ] Add acceleration
+[ ] Add accumulated force
+[ ] Implement apply_force()
+[ ] Implement F = ma
+[ ] Implement integration
+
+Test:
+
+[ ] No force
+[ ] Constant force
+[ ] Different masses
+[ ] Gravity
+
+SUCCESS:
+    Object falls under gravity in Raylib.
+
+
+==================================================
+PHASE 5 — RIGIDBODY
+==================================================
+
+Create:
+
+    Rigidbody
+    ├── position
+    ├── velocity
+    ├── acceleration
+    ├── mass
+    ├── accumulatedForce
+    └── accumulatedTorque
+
+Implement:
+
+[ ] apply_force()
+[ ] apply_torque()
+[ ] integrate()
+
+Test:
+
+[ ] Gravity
+[ ] Constant force
+[ ] Multiple forces
+[ ] Different masses
+
+SUCCESS:
+    A physics object can be pushed around realistically.
+
+
+==================================================
+PHASE 6 — ROTATION
+==================================================
+
+[ ] Create Quaternion
+[ ] Quaternion multiplication
+[ ] Quaternion normalization
+[ ] Rotate Vector3 using quaternion
+[ ] Add orientation to Rigidbody
+[ ] Add angular velocity
+[ ] Add angular integration
+
+Raylib:
+
+[ ] Draw a 3D cube
+[ ] Connect cube orientation to C++
+[ ] Make cube rotate
+
+SUCCESS:
+    A 3D rigid body can translate AND rotate.
+
+
+==================================================
+PHASE 7 — FIRST DRONE
+==================================================
+
+Create:
+
+    Drone
+    ├── Rigidbody
+    └── 4 motors
+
+[ ] Add motor thrust
+[ ] Convert motor thrust → force
+[ ] Apply thrust to Rigidbody
+[ ] Add gravity
+
+Test:
+
+[ ] Motors off → drone falls
+[ ] Equal motors → drone rises
+[ ] Adjust thrust → drone hovers
+
+SUCCESS:
+    You have a flying drone.
+
+
+==================================================
+PHASE 8 — DRONE TORQUE
+==================================================
+
+[ ] Calculate motor positions
+[ ] Calculate torque from motor forces
+[ ] Apply torque to Rigidbody
+
+Test independently:
+
+[ ] Equal thrust → straight up
+[ ] Left/right difference → roll
+[ ] Front/back difference → pitch
+[ ] Motor rotation difference → yaw
+
+SUCCESS:
+    You can manually control:
+
+        Throttle
+        Roll
+        Pitch
+        Yaw
+
+
+==================================================
+PHASE 9 — PID CONTROLLER
+==================================================
+
+Start with altitude only.
+
+Python:
+
+    target_height
+          ↓
+       PID
+          ↓
+       thrust
+          ↓
+    C++ drone
+          ↓
+       physics
+
+[ ] Implement PID
+[ ] Connect PID to drone
+[ ] Set target altitude
+[ ] Measure altitude
+[ ] Adjust thrust
+
+Test:
+
+    target = 5m
+
+SUCCESS:
+    Drone automatically flies to 5 m and attempts to hover.
+
+
+==================================================
+PHASE 10 — POSITION CONTROL
+==================================================
+
+[ ] PID for X
+[ ] PID for Y
+[ ] PID for Z
+[ ] Convert desired movement → attitude/thrust
+[ ] Add target position
+
+Test:
+
+    target = (5, 2, 3)
+
+SUCCESS:
+    Drone autonomously flies toward a target position.
+
+
+==================================================
+PHASE 11 — SENSORS
+==================================================
+
+Create sensor models:
+
+[ ] GPS
+[ ] Accelerometer
+[ ] Gyroscope
+[ ] Barometer
+
+Start with perfect sensors.
+
+Then add:
+
+[ ] Random noise
+[ ] Bias
+[ ] Measurement frequency
+[ ] Sensor delay
+
+Architecture:
+
+    TRUE DRONE STATE
+           ↓
+       SENSOR MODEL
+           ↓
+      NOISY MEASUREMENT
+           ↓
+       CONTROLLER
+
+
+SUCCESS:
+    Controller no longer receives perfect information.
+
+
+==================================================
+PHASE 12 — DATA + EXPERIMENTS
+==================================================
+
+Python becomes the experimentation layer.
+
+[ ] Record position
+[ ] Record velocity
+[ ] Record orientation
+[ ] Record motor values
+[ ] Record controller values
+
+Create:
+
+    run_simulation()
+
+Then experiment with:
+
+[ ] PID gains
+[ ] Mass
+[ ] Motor strength
+[ ] Drag
+[ ] Sensor noise
+[ ] Simulation timestep
+
+Example:
+
+    for kp in values:
+        run_simulation(kp)
+        save_results()
+
+[ ] Plot results with Python
+
+SUCCESS:
+    You can automatically run many simulations
+    and compare their performance.
+
+
+==================================================
+PHASE 13 — ENVIRONMENT
+==================================================
+
+[ ] Ground
+[ ] Walls
+[ ] Obstacles
+[ ] Wind
+[ ] Air resistance
+[ ] Drag
+
+SUCCESS:
+    Drone behaves differently depending on its environment.
+
+
+==================================================
+PHASE 14 — BETTER VISUALIZATION
+==================================================
+
+Raylib:
+
+[ ] 3D drone model
+[ ] Ground plane
+[ ] Coordinate axes
+[ ] Target marker
+[ ] Flight trajectory
+[ ] Velocity vector
+[ ] Sensor visualization
+[ ] Camera controls
+[ ] Debug UI
+
+SUCCESS:
+    It feels like an actual simulator.
+
+
+==================================================
+PHASE 15 — ADVANCED
+==================================================
+
+Only after the basic simulator works:
+
+[ ] Headless simulation mode
+[ ] Faster-than-real-time simulation
+[ ] Multiple drones
+[ ] Better aerodynamic model
+[ ] Better motor model
+[ ] ROS2 interface
+[ ] Computer vision
+[ ] Reinforcement learning
+[ ] Neural-network controller
+[ ] Autonomous navigation
+[ ] Path planning
+
+
+==================================================
+LANGUAGE RESPONSIBILITIES
+==================================================
+
+C++:
+
+[ ] Vector3
+[ ] Quaternion
+[ ] Rigidbody
+[ ] Physics
+[ ] Forces
+[ ] Torques
+[ ] Drone dynamics
+[ ] Motor model
+[ ] Collision detection
+[ ] Sensor simulation
+[ ] Performance-critical algorithms
+
+
+Python:
+
+[ ] Raylib rendering
+[ ] PID controllers
+[ ] Simulation control
+[ ] Experiments
+[ ] Data recording
+[ ] Plotting
+[ ] Configuration
+[ ] Machine learning
+[ ] Analysis
+
+
+==================================================
+ARCHITECTURE
+==================================================
+
+                    PYTHON
+                       │
+        ┌──────────────┼──────────────┐
+        │              │              │
+      Raylib       Controller     Experiments
+        │              │              │
+        └──────────────┼──────────────┘
+                       │
+                    pybind11
+                       │
+                       ▼
+                     C++
+                       │
+              ┌────────┼────────┐
+              │        │        │
+           Physics   Drone    Sensors
+              │      Dynamics    │
+              └────────┼────────┘
+                       │
+                     Drone
+
+
+IMPORTANT:
+Keep the C++ simulator independent from Raylib.
+
+Python should ask:
+
+    "Where is the drone?"
+
+Raylib should draw it.
+
+Python should ask:
+
+    "What should the drone do?"
+
+C++ should calculate:
+
+    "What physically happens?"
+
+
+==================================================
+MILESTONE CHECKPOINTS
+==================================================
+
+★ 1 — Python calls C++
+★ 2 — C++ particle moves
+★ 3 — Particle appears in Raylib
+★ 4 — Gravity works
+★ 5 — Forces work
+★ 6 — Rigidbody works
+★ 7 — 3D rotation works
+★ 8 — Drone takes off
+★ 9 — Drone can roll/pitch/yaw
+★ 10 — Drone hovers automatically
+★ 11 — Drone flies to a target
+★ 12 — Sensors introduce noise
+★ 13 — Experiments can be automated
+★ 14 — Drone flies in an environment
+★ 15 — Simulator is fast and extensible
+
+
+==================================================
+DEVELOPMENT RULE
+==================================================
+
+Never work on a large feature without a small test.
+
+For every new feature:
+
+    1. Implement the smallest version
+    2. Write a test
+    3. Run the test
+    4. Visualize it if possible
+    5. Only then expand it
+
+Examples:
+
+    Vector3
+        ↓
+    Test Vector3
+        ↓
+    Particle
+        ↓
+    Visualize Particle
+        ↓
+    Forces
+        ↓
+    Visualize Forces
+        ↓
+    Rigidbody
+        ↓
+    Rotation
+        ↓
+    Drone
+        ↓
+    Controller
+        ↓
+    Sensors
+        ↓
+    Experiments
+
+The goal is not to build a perfect simulator.
+
+The goal is to have a small working simulator at every stage.
