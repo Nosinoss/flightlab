@@ -12,8 +12,8 @@ class World:
 
         # Camera stuff
         self.camera = pr.Camera3D()
-        self.camera.position = pr.Vector3(0, 1.0, 0)
-        self.camera.target = pr.Vector3(1.0, 1.0, 1.0)
+        self.camera.position = pr.Vector3(2.0, 1.0, 0)
+        self.camera.target = pr.Vector3(0.0, 1.0, 0.0)
         self.camera.up = pr.Vector3(0, 1, 0)
         self.camera.fovy = 80
         self.camera.projection = pr.CAMERA_PERSPECTIVE
@@ -49,7 +49,6 @@ class World:
         self.objects.append(obj)
 
     def run(self) -> None:
-
         while not pr.window_should_close():
             self.update()
             self.draw()

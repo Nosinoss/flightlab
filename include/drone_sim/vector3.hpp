@@ -12,7 +12,9 @@ public:
 
   Vector3 operator-(const Vector3 &other) const;
   void operator-=(const Vector3 &other);
+  Vector3 operator*(const Vector3 &other) const;
   Vector3 operator*(double scalar) const;
+  Vector3 operator/(const Vector3 &other) const;
   Vector3 operator/(double scalar) const;
 
   bool operator==(const Vector3 &other) const;
