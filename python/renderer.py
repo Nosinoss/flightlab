@@ -7,7 +7,6 @@ class World:
     def __init__(self) -> None:
         pr.init_window(WINDOW_WIDTH, WINDOW_HEIGHT, "whacky_drone_sim")
         pr.disable_cursor()
-        self.import_assets()
         self.objects = []
 
         # Camera stuff
@@ -15,15 +14,11 @@ class World:
         self.camera.position = pr.Vector3(2.0, 1.0, 0)
         self.camera.target = pr.Vector3(0.0, 1.0, 0.0)
         self.camera.up = pr.Vector3(0, 1, 0)
-        self.camera.fovy = 80
+        self.camera.fovy = 120
         self.camera.projection = pr.CAMERA_PERSPECTIVE
-
-    def import_assets(self) -> None:
-        pass
 
     def update(self) -> None:
         dt = pr.get_frame_time()
-
         for obj in self.objects:
             obj.update(dt)
 

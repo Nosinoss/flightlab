@@ -48,7 +48,7 @@ void RigidBody::resolve_ground_collision() {
   position.y = 0.0;
 
   if (velocity.y < 0.0)
-    velocity.y *= -0.9;
+    velocity.y *= -0.1;
 
   if (velocity.y < 0.00001 && velocity.y > -0.00001)
     velocity.y = 0;
@@ -68,12 +68,31 @@ void RigidBody::update_orientation(double dt) {
   }
 }
 
+Vector3 RigidBody::local_to_world(const Vector3 &local) {
+  Quaternion temp(0, local.x, local.y, local.z);
+  Quaternion rotated = orientation * temp * orientation.conjugate();
+
+  return Vector3(rotated.x, rotated.y, rotated.z);
+}
+
+Vector3 RigidBody::get_axis_x() {
+  return this->position + local_to_world({1, 0, 0});
+}
+
+Vector3 RigidBody::get_axis_y() {
+  return this->position + local_to_world({0, 1, 0});
+}
+
+Vector3 RigidBody::get_axis_z() {
+  return this->position + local_to_world({0, 0, 1});
+}
+
 void RigidBody::step(double dt) {
   apply_gravity();
   apply_force_at_body_offset(Vector3(0, 2.5, 0), Vector3(0, 0, 0.25));
-  apply_force_at_body_offset(Vector3(0, 2.5, 0), Vector3(0, 0, -0.25));
+  apply_force_at_body_offset(Vector3(0, 2.4, 0), Vector3(0, 0, -0.25));
   apply_force_at_body_offset(Vector3(0, 2.5, 0), Vector3(0.25, 0, 0));
-  apply_force_at_body_offset(Vector3(0, 2.5, 0), Vector3(-0.25, 0, 0));
+  apply_force_at_body_offset(Vector3(0, 2.4, 0), Vector3(-0.25, 0, 0));
 
   // Linear movement update
   acceleration = force / mass;

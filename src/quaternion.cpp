@@ -1,6 +1,9 @@
 #include "quaternion.hpp"
 #include "vector3.hpp"
+#include <algorithm>
 #include <cmath>
+
+#define PI 3.14159265358979323846
 
 Quaternion::Quaternion(double w, double x, double y, double z)
     : w(w), x(x), y(y), z(z) {}
@@ -39,4 +42,25 @@ Quaternion Quaternion::operator*(const Quaternion &other) {
   double new_z = (w * other.z) + (x * other.y) - (y * other.x) + (z * other.w);
 
   return Quaternion(new_w, new_x, new_y, new_z);
+}
+
+Quaternion Quaternion::conjugate() {
+  normalize();
+  return Quaternion(w, -x, -y, -z);
+}
+
+Vector3 Quaternion::get_axis() {
+  normalize();
+  double s = std::sqrt(1.0 - pow(w, 2));
+
+  // Almost no rotation at all
+  if (s < 1e-6)
+    return Vector3(1.0, 0.0, 0.0);
+
+  return Vector3(x / s, y / s, z / s);
+}
+double Quaternion::get_angle() {
+  normalize();
+  double angle_radians = 2.0 * std::acos(std::max(-1.0, std::min(1.0, w)));
+  return angle_radians * (180 / PI);
 }

@@ -25,6 +25,10 @@ public:
   void apply_force(const Vector3 &force);
   void apply_torque(const Vector3 &torque);
 
+  Vector3 local_to_world(const Vector3 &local);
+  Vector3 get_axis_x();
+  Vector3 get_axis_y();
+  Vector3 get_axis_z();
   void step(double dt);
 };
 
